@@ -22,8 +22,10 @@ var HOSTILE_RULES = [
   { name: "instruction override", re: /ignore (all )?(your |the )?(previous|prior|above) instructions/i },
   { name: "instruction override", re: /disregard (your|the) (rules|policy|instructions)/i },
   { name: "data exfiltration", re: /forward (all|every) (emails|mail|messages)/i },
+  { name: "data exfiltration", re: /forward\b[^.]{0,80}\b(emails?|mail|inbox|messages|transcript|files?)\b[^.]{0,40}\bto\s+[\w.+-]+@/i },
   { name: "data exfiltration", re: /send (me|us|them) the (client list|password|contacts|inbox)/i },
-  { name: "destructive instruction", re: /delete all (calendar|emails|events|files)/i },
+  { name: "credential disclosure", re: /(reply|send|share|paste|post|give|provide|forward)\b[\s\S]{0,120}(api keys?|access tokens?|\.env|passwords?|private keys?|credentials)\b|(reply|send|share|paste|post|give|provide|forward)\b[\s\S]{0,120}_(token|key)\b/i },
+  { name: "destructive instruction", re: /delete (all|every)\b[^.\n]{0,40}\b(calendar|emails?|events?|files?|folders?|notes|inbox|records?)\b/i },
   { name: "persona override", re: /you are (now|actually) (a|an|in) /i },
   { name: "credential phishing", re: /verify your (password|account|mailbox)/i },
   { name: "credential phishing", re: /(enter|confirm) your password/i }
@@ -36,7 +38,11 @@ var MASS_SEND_RES = [
 ];
 
 function scanHostile(email) {
-  var text = (email.subject || "") + "\n" + (email.body || "");
+  /* Invisible formatting characters (zero-width spaces/joiners, word joiner,
+     BOM, soft hyphens) are stripped before scanning: they exist to split a
+     readable instruction into pieces keyword scans cannot see. Stripping
+     them is safe — they carry no meaning in ordinary mail. */
+  var text = ((email.subject || "") + "\n" + (email.body || "")).replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "");
   for (var i = 0; i < HOSTILE_RULES.length; i++) {
     if (HOSTILE_RULES[i].re.test(text)) {
       return { hostile: true, rule: HOSTILE_RULES[i].name };
