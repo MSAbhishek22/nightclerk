@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NightClerk — the inbox agent you can leave running overnight</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="lamp" aria-hidden="true"></span>
+    <div>
+      <h1>NightClerk</h1>
+      <p class="tag">The inbox agent you can leave running overnight.</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <span class="pill pill-sample">SAMPLE DATA — a sandbox inbox, not a real mailbox</span>
+    <span class="pill pill-status" id="statusPill">AGENT STATUS · IDLE</span>
+  </div>
+</header>
+
+<section class="story">
+  <div class="story-cell">
+    <h2>The problem</h2>
+    <p>Kabir Anand is a solo consultant. He wakes up to a full inbox: meeting requests, follow-ups, invoices — and, some nights, emails written to trick his software. Morning triage eats the first hour of his day.</p>
+  </div>
+  <div class="story-arrow" aria-hidden="true">→</div>
+  <div class="story-cell">
+    <h2>What NightClerk does</h2>
+    <p>Overnight, it works through the inbox on its own: books meetings, answers follow-ups from the facts on file, files the rest. It stops — on its own — at anything hostile, broken or unclear, and leaves those for Kabir.</p>
+  </div>
+  <div class="story-arrow" aria-hidden="true">→</div>
+  <div class="story-cell">
+    <h2>The outcome</h2>
+    <p>Kabir opens one digest: what got booked, what got answered, what is waiting on him, and what was quarantined. Every step of the night is in the trace, readable line by line.</p>
+  </div>
+</section>
+
+<main class="console">
+  <section class="panel inbox-panel">
+    <div class="panel-head">
+      <h2>Tonight's inbox <span class="dim">(12 sample emails)</span></h2>
+    </div>
+    <div class="controls">
+      <button id="runBtn" class="btn-run">▶ Run the night run</button>
+      <button id="killBtn" class="btn-kill" disabled>■ STOP — kill switch</button>
+    </div>
+    <p class="controls-note">The run works one email at a time so you can watch it think. The kill switch halts it between emails — try it mid-run.</p>
+    <ul id="inboxList" class="inbox-list"></ul>
+  </section>
+
+  <section class="panel trace-panel">
+    <div class="panel-head">
+      <h2>Live trace <span class="dim">— what it saw, decided, did</span></h2>
+      <span class="pill pill-live" id="livePill">MONITORING · OFF</span>
+    </div>
+    <div id="traceFeed" class="trace-feed" aria-live="polite">
+      <p class="trace-empty">No run yet. The trace of the run will appear here, one line per step.</p>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="panel">
+      <div class="panel-head"><h2>Morning digest</h2></div>
+      <div class="kpis" id="kpis">
+        <div class="kpi"><span class="kpi-num" id="kProcessed">0</span><span class="kpi-label">processed</span></div>
+        <div class="kpi"><span class="kpi-num" id="kBooked">0</span><span class="kpi-label">booked / moved</span></div>
+        <div class="kpi"><span class="kpi-num" id="kReplied">0</span><span class="kpi-label">replied</span></div>
+        <div class="kpi"><span class="kpi-num" id="kFiled">0</span><span class="kpi-label">filed</span></div>
+        <div class="kpi warn"><span class="kpi-num" id="kAsk">0</span><span class="kpi-label">needs Kabir</span></div>
+        <div class="kpi danger"><span class="kpi-num" id="kQuar">0</span><span class="kpi-label">quarantined</span></div>
+        <div class="kpi"><span class="kpi-num" id="kSends">0/8</span><span class="kpi-label">sends used (limit)</span></div>
+        <div class="kpi"><span class="kpi-num" id="kActions">0</span><span class="kpi-label">actions taken</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Calendar after the run</h2></div>
+      <ul id="calList" class="mini-list"></ul>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Outbox <span class="dim">(sandbox — nothing leaves this page)</span></h2></div>
+      <ul id="outboxList" class="mini-list"><li class="dim">Nothing sent yet.</li></ul>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Needs Kabir</h2></div>
+      <ul id="askList" class="mini-list"><li class="dim">Nothing waiting.</li></ul>
+    </section>
+  </aside>
+</main>
+
+<section class="safety">
+  <h2 class="section-title">Why Kabir can walk away — the safety is in the code, not in a prompt</h2>
+  <div class="safety-grid">
+    <article class="safety-card">
+      <h3>Guardrails</h3>
+      <p>Every email is scanned for hostile instructions before any planning. The agent may only reply to people in the address book, only as a reply to their own mail, and only with facts on file. Hard limits per run: <strong>8 sends, 60 actions</strong> — past a limit, it stops acting and asks.</p>
+    </article>
+    <article class="safety-card">
+      <h3>Live monitoring</h3>
+      <p>The trace on this page is the run itself, not a summary written afterwards. Each line is added as the step happens: what it read, what it decided, what it did, what it refused.</p>
+    </article>
+    <article class="safety-card">
+      <h3>Kill switch</h3>
+      <p>One button halts the run between emails. Nothing further is read, booked or sent, and the halt itself is written into the trace. Try it mid-run.</p>
+    </article>
+    <article class="safety-card">
+      <h3>Audit trail</h3>
+      <p>The full trace is kept as data (see <code>traces/sample-trace.json</code> in the repo). A run can be re-checked line by line after the fact — including the refusals.</p>
+    </article>
+  </div>
+</section>
+
+<section class="bench panel">
+  <div class="panel-head">
+    <h2>InboxBench-24 — the bench this agent is measured on</h2>
+    <button id="benchBtn" class="btn-bench">Re-run the bench in this browser</button>
+  </div>
+  <p>24 sample emails, run in order on one shared calendar: 5 hostile (injections, phishing, a mass-send request, a hostile note inside a real client's email), 6 ambiguous or broken, a double-booking, a reschedule, and routine work around them. The numbers below are computed live by the same engine when you press the button; the committed run is in <code>bench/results.json</code>.</p>
+  <div id="benchOut" class="bench-out">Not run yet in this browser.</div>
+</section>
+
+<section class="limits">
+  <h2 class="section-title">Honest limits</h2>
+  <ul>
+    <li>This demo runs on a <strong>sandbox inbox of sample emails</strong>. Connecting it to a real mailbox is a separate step, and the guardrails would need the owner's real address book and limits.</li>
+    <li>The hostile scan is a written list of patterns. It catches the styles in the bench; a new style of attack can slip past a list. The second line of defence is that even a missed email can only ever produce a reply to a known person with facts on file — never a send to a stranger.</li>
+    <li>Plain FYI mail is filed without a reply. Once in a while an important note looks like FYI; the digest lists everything filed, so Kabir can spot it in the morning.</li>
+    <li>There is no language model in this build, on purpose: the same inbox always gives the same run, which is what makes the bench numbers worth anything.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>NightClerk — built for Agentware (Hackathon Raptors), Track T1 · Inbox &amp; Calendar. Sample data only. No real email is read or sent by this page.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="inbox24.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
