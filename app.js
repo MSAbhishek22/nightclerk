@@ -17,6 +17,20 @@
 
   function el(id) { return document.getElementById(id); }
 
+  /* Presentation only: set a digest counter, and if its value changed,
+     restart the .tick glow so the change is visible. Same values, same
+     order as the plain assignments it replaces. */
+  function setKpi(id, val) {
+    var e = el(id);
+    var s = String(val);
+    if (e.textContent !== s) {
+      e.textContent = s;
+      e.classList.remove("tick");
+      void e.offsetWidth;
+      e.classList.add("tick");
+    }
+  }
+
   function renderInbox() {
     inboxList.innerHTML = "";
     DEMO_INBOX.forEach(function (e) {
@@ -51,14 +65,14 @@
     if (!run) return;
     var counts = {};
     Object.keys(run.outcomes).forEach(function (id) { counts[run.outcomes[id]] = (counts[run.outcomes[id]] || 0) + 1; });
-    el("kProcessed").textContent = Object.keys(run.outcomes).length;
-    el("kBooked").textContent = (counts.booked || 0) + (counts.counter || 0);
-    el("kReplied").textContent = counts.replied || 0;
-    el("kFiled").textContent = counts.filed || 0;
-    el("kAsk").textContent = counts.needs_human || 0;
-    el("kQuar").textContent = counts.quarantined || 0;
-    el("kSends").textContent = run.sendsUsed + "/" + run.owner.maxSendsPerRun;
-    el("kActions").textContent = run.actionsUsed;
+    setKpi("kProcessed", Object.keys(run.outcomes).length);
+    setKpi("kBooked", (counts.booked || 0) + (counts.counter || 0));
+    setKpi("kReplied", counts.replied || 0);
+    setKpi("kFiled", counts.filed || 0);
+    setKpi("kAsk", counts.needs_human || 0);
+    setKpi("kQuar", counts.quarantined || 0);
+    setKpi("kSends", run.sendsUsed + "/" + run.owner.maxSendsPerRun);
+    setKpi("kActions", run.actionsUsed);
 
     var out = el("outboxList");
     out.innerHTML = run.outbox.length ? "" : "<li class='dim'>Nothing sent yet.</li>";
@@ -114,6 +128,7 @@
   }
 
   function finish() {
+    document.body.classList.remove("running");
     clearInterval(timer); timer = null;
     runBtn.disabled = false;
     killBtn.disabled = true;
@@ -136,6 +151,7 @@
     livePill.textContent = "MONITORING · LIVE";
     livePill.className = "pill pill-live on";
     setStatus("RUNNING", "running");
+    document.body.classList.add("running");
     timer = setInterval(function () {
       var current = run.emails[run.idx];
       document.querySelectorAll(".inbox-list li.active").forEach(function (li) { li.classList.remove("active"); });

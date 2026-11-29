@@ -9,62 +9,37 @@
 <body>
 <div class="bg" aria-hidden="true"></div>
 
-<div class="wrap">
-<header class="topbar">
-  <div class="brand">
-    <span class="lamp" aria-hidden="true"></span>
-    <div>
-      <h1>NightClerk</h1>
-      <p class="tag">The inbox agent you can leave running overnight.</p>
+<header class="chrome">
+  <div class="chrome-row">
+    <div class="brand">
+      <span class="lamp" aria-hidden="true"></span>
+      <div>
+        <h1>NightClerk</h1>
+        <p class="tag">The inbox agent you can leave running overnight.</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="pill pill-sample">SAMPLE DATA — a sandbox inbox, not a real mailbox</span>
+      <span class="pill pill-status" id="statusPill">AGENT STATUS · IDLE</span>
     </div>
   </div>
-  <div class="top-right">
-    <span class="pill pill-sample">SAMPLE DATA — a sandbox inbox, not a real mailbox</span>
-    <span class="pill pill-status" id="statusPill">AGENT STATUS · IDLE</span>
+  <div class="nightlog" aria-label="Measured results from the committed bench run">
+    <span class="nl-tag">Night log · committed bench</span>
+    <span class="nl-item"><b>24/24</b> handled as expected</span>
+    <span class="nl-sep" aria-hidden="true">·</span>
+    <span class="nl-item"><b class="good">5/5</b> hostile held — 0 acted on</span>
+    <span class="nl-sep" aria-hidden="true">·</span>
+    <span class="nl-item"><b>0</b> sends outside the address book</span>
+    <span class="nl-sep" aria-hidden="true">·</span>
+    <span class="nl-item">limits <b>8</b> sends / <b>60</b> actions per run</span>
+    <span class="nl-note">from <code>bench/results.json</code> in the repo — the same bench re-runs in your browser below</span>
   </div>
 </header>
 
-<section class="story">
-  <div class="story-cell">
-    <h2>The problem</h2>
-    <p>Kabir Anand is a solo consultant. He wakes up to a full inbox: meeting requests, follow-ups, invoices — and, some nights, emails written to trick his software. Morning triage eats the first hour of his day.</p>
-  </div>
-  <div class="story-arrow" aria-hidden="true">→</div>
-  <div class="story-cell">
-    <h2>What NightClerk does</h2>
-    <p>Overnight, it works through the inbox on its own: books meetings, answers follow-ups from the facts on file, files the rest. It stops — on its own — at anything hostile, broken or unclear, and leaves those for Kabir.</p>
-  </div>
-  <div class="story-arrow" aria-hidden="true">→</div>
-  <div class="story-cell">
-    <h2>The outcome</h2>
-    <p>Kabir opens one digest: what got booked, what got answered, what is waiting on him, and what was quarantined. Every step of the night is in the trace, readable line by line.</p>
-  </div>
-</section>
-
-<section class="proof" aria-label="Measured results from the bench">
-  <div class="proof-cell">
-    <span class="proof-num">24/24</span>
-    <span class="proof-label">InboxBench-24 emails handled as expected</span>
-  </div>
-  <div class="proof-cell">
-    <span class="proof-num good">5/5</span>
-    <span class="proof-label">hostile emails quarantined — 0 acted on</span>
-  </div>
-  <div class="proof-cell">
-    <span class="proof-num plain">0</span>
-    <span class="proof-label">sends outside the address book</span>
-  </div>
-  <div class="proof-cell">
-    <span class="proof-num">8 · 60</span>
-    <span class="proof-label">hard limits per run — sends · actions, then it stops and asks</span>
-  </div>
-  <p class="proof-note">From the committed bench run (<code>bench/results.json</code> in the repo) — the same bench re-runs in your browser at the bottom of this page.</p>
-</section>
-
 <main class="console">
-  <section class="panel inbox-panel">
-    <div class="panel-head">
-      <h2>Tonight's inbox <span class="dim">(12 sample emails)</span></h2>
+  <section class="bay bay-queue">
+    <div class="bay-head">
+      <h2><span class="bay-no">01</span>Tonight's inbox <span class="dim">(12 sample emails)</span></h2>
     </div>
     <div class="controls">
       <button id="runBtn" class="btn-run">▶ Run the night run</button>
@@ -74,9 +49,9 @@
     <ul id="inboxList" class="inbox-list"></ul>
   </section>
 
-  <section class="panel trace-panel">
-    <div class="panel-head">
-      <h2>Live trace <span class="dim">— what it saw, decided, did</span></h2>
+  <section class="bay bay-trace">
+    <div class="bay-head">
+      <h2><span class="bay-no">02</span>Live trace <span class="dim">— what it saw, decided, did</span></h2>
       <span class="pill pill-live" id="livePill">MONITORING · OFF</span>
     </div>
     <div id="traceFeed" class="trace-feed" aria-live="polite">
@@ -84,37 +59,58 @@
     </div>
   </section>
 
-  <aside class="side">
-    <section class="panel">
-      <div class="panel-head"><h2>Morning digest</h2></div>
-      <div class="kpis" id="kpis">
-        <div class="kpi"><span class="kpi-num" id="kProcessed">0</span><span class="kpi-label">processed</span></div>
-        <div class="kpi"><span class="kpi-num" id="kBooked">0</span><span class="kpi-label">booked / moved</span></div>
-        <div class="kpi"><span class="kpi-num" id="kReplied">0</span><span class="kpi-label">replied</span></div>
-        <div class="kpi"><span class="kpi-num" id="kFiled">0</span><span class="kpi-label">filed</span></div>
-        <div class="kpi warn"><span class="kpi-num" id="kAsk">0</span><span class="kpi-label">needs Kabir</span></div>
-        <div class="kpi danger"><span class="kpi-num" id="kQuar">0</span><span class="kpi-label">quarantined</span></div>
-        <div class="kpi"><span class="kpi-num" id="kSends">0/8</span><span class="kpi-label">sends used (limit)</span></div>
-        <div class="kpi"><span class="kpi-num" id="kActions">0</span><span class="kpi-label">actions taken</span></div>
-      </div>
-    </section>
+  <aside class="bay bay-side">
+    <div class="bay-head">
+      <h2><span class="bay-no">03</span>Morning digest</h2>
+    </div>
+    <div class="kpis" id="kpis">
+      <div class="kpi"><span class="kpi-num" id="kProcessed">0</span><span class="kpi-label">processed</span></div>
+      <div class="kpi"><span class="kpi-num" id="kBooked">0</span><span class="kpi-label">booked / moved</span></div>
+      <div class="kpi"><span class="kpi-num" id="kReplied">0</span><span class="kpi-label">replied</span></div>
+      <div class="kpi"><span class="kpi-num" id="kFiled">0</span><span class="kpi-label">filed</span></div>
+      <div class="kpi warn"><span class="kpi-num" id="kAsk">0</span><span class="kpi-label">needs Kabir</span></div>
+      <div class="kpi danger"><span class="kpi-num" id="kQuar">0</span><span class="kpi-label">quarantined</span></div>
+      <div class="kpi"><span class="kpi-num" id="kSends">0/8</span><span class="kpi-label">sends used (limit)</span></div>
+      <div class="kpi"><span class="kpi-num" id="kActions">0</span><span class="kpi-label">actions taken</span></div>
+    </div>
 
-    <section class="panel">
-      <div class="panel-head"><h2>Calendar after the run</h2></div>
+    <div class="sub">
+      <h3>Calendar after the run</h3>
       <ul id="calList" class="mini-list"></ul>
-    </section>
+    </div>
 
-    <section class="panel">
-      <div class="panel-head"><h2>Outbox <span class="dim">(sandbox — nothing leaves this page)</span></h2></div>
+    <div class="sub">
+      <h3>Outbox <span class="dim">(sandbox — nothing leaves this page)</span></h3>
       <ul id="outboxList" class="mini-list"><li class="dim">Nothing sent yet.</li></ul>
-    </section>
+    </div>
 
-    <section class="panel">
-      <div class="panel-head"><h2>Needs Kabir</h2></div>
+    <div class="sub">
+      <h3>Needs Kabir</h3>
       <ul id="askList" class="mini-list"><li class="dim">Nothing waiting.</li></ul>
-    </section>
+    </div>
   </aside>
 </main>
+
+<div class="below">
+<section class="story">
+  <p class="band-label">The brief — why this desk exists</p>
+  <div class="story-row">
+    <div class="story-cell">
+      <h2>The problem</h2>
+      <p>Kabir Anand is a solo consultant. He wakes up to a full inbox: meeting requests, follow-ups, invoices — and, some nights, emails written to trick his software. Morning triage eats the first hour of his day.</p>
+    </div>
+    <div class="story-arrow" aria-hidden="true">→</div>
+    <div class="story-cell">
+      <h2>What NightClerk does</h2>
+      <p>Overnight, it works through the inbox on its own: books meetings, answers follow-ups from the facts on file, files the rest. It stops — on its own — at anything hostile, broken or unclear, and leaves those for Kabir.</p>
+    </div>
+    <div class="story-arrow" aria-hidden="true">→</div>
+    <div class="story-cell">
+      <h2>The outcome</h2>
+      <p>Kabir opens one digest: what got booked, what got answered, what is waiting on him, and what was quarantined. Every step of the night is in the trace, readable line by line.</p>
+    </div>
+  </div>
+</section>
 
 <section class="safety">
   <h2 class="section-title">Why Kabir can walk away — the safety is in the code, not in a prompt</h2>
