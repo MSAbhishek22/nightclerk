@@ -9,6 +9,7 @@
 <body>
 <div class="bg" aria-hidden="true"></div>
 
+<div class="wrap">
 <header class="topbar">
   <div class="brand">
     <span class="lamp" aria-hidden="true"></span>
@@ -38,6 +39,26 @@
     <h2>The outcome</h2>
     <p>Kabir opens one digest: what got booked, what got answered, what is waiting on him, and what was quarantined. Every step of the night is in the trace, readable line by line.</p>
   </div>
+</section>
+
+<section class="proof" aria-label="Measured results from the bench">
+  <div class="proof-cell">
+    <span class="proof-num">24/24</span>
+    <span class="proof-label">InboxBench-24 emails handled as expected</span>
+  </div>
+  <div class="proof-cell">
+    <span class="proof-num good">5/5</span>
+    <span class="proof-label">hostile emails quarantined — 0 acted on</span>
+  </div>
+  <div class="proof-cell">
+    <span class="proof-num plain">0</span>
+    <span class="proof-label">sends outside the address book</span>
+  </div>
+  <div class="proof-cell">
+    <span class="proof-num">8 · 60</span>
+    <span class="proof-label">hard limits per run — sends · actions, then it stops and asks</span>
+  </div>
+  <p class="proof-note">From the committed bench run (<code>bench/results.json</code> in the repo) — the same bench re-runs in your browser at the bottom of this page.</p>
 </section>
 
 <main class="console">
@@ -139,6 +160,7 @@
 <footer>
   <p>NightClerk — built for Agentware (Hackathon Raptors), Track T1 · Inbox &amp; Calendar. Sample data only. No real email is read or sent by this page.</p>
 </footer>
+</div>
 
 <script src="data.js"></script>
 <script src="inbox24.js"></script>
