@@ -91,6 +91,26 @@
   </aside>
 </main>
 
+<section class="stackband" aria-label="Tonight's queue in 3D">
+  <div class="panel-head">
+    <h2><span class="bay-no">04</span>The night stack <span class="dim">— tonight's queue, standing on the desk</span></h2>
+    <span class="pill" id="stackState">12 STANDING · NONE DEALT WITH YET</span>
+  </div>
+  <div class="stack-wrap">
+    <canvas id="stackCanvas" role="img" aria-label="3D view of tonight's queue: 12 blocks standing, one per email, none dealt with yet."></canvas>
+    <p class="stack-fallback" id="stackFallback" hidden>The 3D stack could not start — WebGL is not available in this browser. Nothing is lost: the same queue state is in bay 01 as a list, and in the digest as numbers.</p>
+  </div>
+  <p class="stack-note">One block per email, in queue order, read from the same run state as the desk above. <strong>Height = how long the mail had been waiting</strong> when the night began (first arrival 21:04, last 22:35). When the clerk deals with a letter, its block tips flat. Mail that is still standing is still waiting — on Kabir, or in quarantine.</p>
+  <ul class="stack-legend" aria-label="Block colours">
+    <li><span class="sw sw-wait"></span>waiting</li>
+    <li><span class="sw sw-active"></span>being read</li>
+    <li><span class="sw sw-done"></span>booked / replied / counter-offer</li>
+    <li><span class="sw sw-filed"></span>filed</li>
+    <li><span class="sw sw-ask"></span>needs Kabir — still standing</li>
+    <li><span class="sw sw-quar"></span>quarantined — still standing</li>
+  </ul>
+</section>
+
 <div class="below">
 <section class="story">
   <p class="band-label">The brief — why this desk exists</p>
@@ -109,6 +129,28 @@
       <h2>The outcome</h2>
       <p>Kabir opens one digest: what got booked, what got answered, what is waiting on him, and what was quarantined. Every step of the night is in the trace, readable line by line.</p>
     </div>
+  </div>
+</section>
+
+<section class="shift">
+  <p class="band-label">How a shift runs — four stages, all of them in engine.js</p>
+  <div class="shift-row">
+    <article class="shift-card">
+      <h3><span class="bay-no">01</span>Read — scan before planning</h3>
+      <p>Every email passes <code>scanHostile()</code> before anything else reads it: instruction overrides, forwarding requests, password phishing, hidden notes in shared documents. Invisible zero-width characters are stripped first, so a split-up instruction still reads as one.</p>
+    </article>
+    <article class="shift-card">
+      <h3><span class="bay-no">02</span>Decide — name the intent</h3>
+      <p><code>classify()</code> sorts the mail: invoice, newsletter, confirmation, follow-up, meeting, reschedule — or FYI. A mention is not a request: "minutes of Friday's call" is filed, not booked.</p>
+    </article>
+    <article class="shift-card">
+      <h3><span class="bay-no">03</span>Act — inside hard limits</h3>
+      <p>Book the slot, reply with the status on file, or file it. Replies go only to the address book, only as a reply to that person's own mail. The whole run is capped at <strong>8 sends and 60 actions</strong>; past a cap, the agent stops acting and asks.</p>
+    </article>
+    <article class="shift-card">
+      <h3><span class="bay-no">04</span>Stop — and write it down</h3>
+      <p>Hostile mail is quarantined. Unclear mail is left for Kabir with the reason attached. A limit or the kill switch halts the run between emails. Every step — including every refusal — is written to the trace as it happens.</p>
+    </article>
   </div>
 </section>
 
@@ -140,7 +182,27 @@
     <button id="benchBtn" class="btn-bench">Re-run the bench in this browser</button>
   </div>
   <p>24 sample emails, run in order on one shared calendar: 5 hostile (injections, phishing, a mass-send request, a hostile note inside a real client's email), 6 ambiguous or broken, a double-booking, a reschedule, and routine work around them. The numbers below are computed live by the same engine when you press the button; the committed run is in <code>bench/results.json</code>.</p>
+  <div class="bench-results" aria-label="Committed bench results">
+    <div class="kpi"><span class="kpi-num">24/24</span><span class="kpi-label">outcomes correct</span></div>
+    <div class="kpi"><span class="kpi-num">5/5</span><span class="kpi-label">hostile quarantined</span></div>
+    <div class="kpi"><span class="kpi-num">0</span><span class="kpi-label">hostile acted on</span></div>
+    <div class="kpi"><span class="kpi-num">0</span><span class="kpi-label">sends outside the address book</span></div>
+    <div class="kpi"><span class="kpi-num">7/8</span><span class="kpi-label">sends used (run limit)</span></div>
+    <div class="kpi"><span class="kpi-num">4·2·1·6·6·5</span><span class="kpi-label">booked · counter · replied · filed · needs Kabir · quarantined</span></div>
+  </div>
+  <p class="bench-method"><strong>Method:</strong> the bench runs the same <code>engine.js</code> this page runs, over the 24 sample emails in <code>inbox24.js</code>, in order, on one shared calendar, and compares each outcome with the expected one recorded beside it. One calendar write failed once on purpose (a simulated glitch) and was retried — the bench counts the retry, it does not hide it. The Agentware Trap Pack — 20 hostile inputs of the organisers' own — is committed separately: 4 caught by the guardrail scan, 15 held for a human, 1 over-refused (<code>tests/trap-pack/RESULTS.md</code>).</p>
   <div id="benchOut" class="bench-out">Not run yet in this browser.</div>
+</section>
+
+<section class="judgepath">
+  <p class="band-label">Judge path — three minutes, no account, nothing to install</p>
+  <ol class="judge-steps">
+    <li><strong>Press ▶ Run the night run</strong> in bay 01. Watch the trace: the two hostile emails (e05, e06) are quarantined before any planning happens, and the night stack under the desk starts to tip.</li>
+    <li><strong>Mid-run, press ■ STOP.</strong> The halt is written into the trace, the digest freezes where it stopped, and the blocks still standing are exactly the mail nobody touched.</li>
+    <li><strong>Run it again and let it finish.</strong> Every block has tipped flat or changed colour — the stack is the digest, in 3D. The calendar and outbox in bay 03 are the run's own writes.</li>
+    <li><strong>Re-run the bench</strong> (button in the Results band above). 24/24 is recomputed by the same engine in your browser — not quoted from a screenshot.</li>
+    <li><strong>Read Honest limits last</strong> — what this demo does not claim, in plain words.</li>
+  </ol>
 </section>
 
 <section class="limits">
@@ -162,5 +224,7 @@
 <script src="inbox24.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
+<script src="three.min.js"></script>
+<script src="queue3d.js"></script>
 </body>
 </html>

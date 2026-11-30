@@ -31,6 +31,21 @@
     }
   }
 
+  /* Presentation hook (constitution §16–17): publish the run state the
+     console already renders, so the 3D night stack (queue3d.js) can read
+     the same state. This changes no behaviour — it only copies references
+     to state that already exists. */
+  function publishState(activeId) {
+    window.NC_QUEUE_STATE = {
+      outcomes: run ? run.outcomes : {},
+      activeId: activeId || null,
+      done: run ? !!run.done : false,
+      stopped: run ? !!run.stopped : false,
+      processed: run ? Object.keys(run.outcomes).length : 0,
+      total: DEMO_INBOX.length
+    };
+  }
+
   function renderInbox() {
     inboxList.innerHTML = "";
     DEMO_INBOX.forEach(function (e) {
@@ -138,6 +153,7 @@
     else setStatus("DONE — INBOX CLEAR", "running");
     flushTrace();
     renderSide();
+    publishState(null);
   }
 
   runBtn.addEventListener("click", function () {
@@ -162,6 +178,7 @@
       var more = step(run);
       flushTrace();
       renderSide();
+      publishState(current ? current.id : null);
       if (!more || run.done) finish();
     }, 620);
   });
@@ -190,4 +207,5 @@
 
   renderInbox();
   renderCalendar();
+  publishState(null);
 })();

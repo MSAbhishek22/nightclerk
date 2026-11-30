@@ -238,6 +238,56 @@ body.running .trace-feed::after {
 .limits ul { line-height: 1.6; font-size: 14.5px; padding-left: 20px; }
 footer { padding: 26px 0 26px; color: var(--dim); font-size: 12.5px; }
 
+/* ---------- The night stack: tonight's queue in 3D ---------- */
+
+.stackband {
+  margin: 14px 20px 0;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 12px; padding: 14px 16px;
+}
+.stackband .panel-head h2 {
+  margin: 0; font-family: var(--mono); font-size: 12px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase; color: var(--text);
+}
+.stack-wrap { border: 1px solid var(--line); border-radius: 9px; background: rgba(10, 14, 24, 0.5); overflow: hidden; }
+#stackCanvas { display: block; width: 100%; height: 300px; }
+.stack-fallback { margin: 0; padding: 16px; color: var(--dim); font-size: 14px; line-height: 1.55; }
+.stack-note { font-size: 14px; line-height: 1.55; margin: 12px 0 0; }
+.stack-legend {
+  list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px;
+  margin: 10px 0 2px; padding: 0;
+  font-family: var(--mono); font-size: 11.5px; color: var(--dim);
+}
+.stack-legend li { display: flex; align-items: center; gap: 7px; }
+.sw { width: 11px; height: 11px; border-radius: 3px; flex: none; border: 1px solid rgba(236, 231, 218, 0.25); }
+.sw-wait { background: #54678c; }
+.sw-active { background: #f2b04a; }
+.sw-done { background: #57d992; }
+.sw-filed { background: #42506b; }
+.sw-ask { background: #f2d24a; }
+.sw-quar { background: #f26d6d; }
+
+/* ---------- How a shift runs ---------- */
+
+.shift { margin: 26px 0 0; }
+.shift-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.shift-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.shift-card h3 { margin: 0 0 6px; font-size: 14.5px; color: var(--text); }
+.shift-card p { margin: 0; font-size: 13.8px; line-height: 1.55; }
+.shift-card code, .bench-method code { font-family: var(--mono); font-size: 12.5px; color: var(--amber); }
+
+/* ---------- Results: counted, with the method ---------- */
+
+.bench-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0 4px; }
+.bench-method { color: var(--dim); font-size: 13.5px; }
+
+/* ---------- Judge path ---------- */
+
+.judgepath { margin: 26px 0 0; }
+.judge-steps { margin: 0; padding-left: 22px; line-height: 1.6; font-size: 14.5px; }
+.judge-steps li { margin-bottom: 7px; }
+.judge-steps strong { color: var(--amber); font-weight: 700; }
+
 /* ---------- Narrower desks ---------- */
 
 @media (max-width: 1100px) {
@@ -258,6 +308,8 @@ footer { padding: 26px 0 26px; color: var(--dim); font-size: 12.5px; }
   .bay + .bay { border-left: none; border-top: 1px solid var(--line); }
   .trace-feed { height: 430px; }
   .below { padding: 24px 12px 0; }
+  .stackband { margin: 12px 12px 0; }
+  #stackCanvas { height: 250px; }
   .story-arrow { display: none; }
   .pill { font-size: 10.5px; }
   .nl-note { margin-left: 0; flex-basis: 100%; }
